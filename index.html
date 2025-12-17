@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="id" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panjat Pinang Pythagoras</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      box-sizing: border-box;
+    }
+    
+    @keyframes climb {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+    
+    .climbing {
+      animation: climb 0.3s ease-in-out;
+    }
+    
+    .pole {
+      background: linear-gradient(to bottom, #8B4513 0%, #654321 50%, #8B4513 100%);
+      position: relative;
+    }
+    
+    .pole::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 30px,
+        rgba(0,0,0,0.1) 30px,
+        rgba(0,0,0,0.1) 35px
+      );
+    }
+    
+    .prize {
+      background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+      box-shadow: 0 0 20px rgba(255, 215, 0, 0.6);
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+ </head>
+ <body class="h-full">
+  <div id="app" class="h-full w-full overflow-auto" style="background: linear-gradient(to bottom, #87CEEB 0%, #E0F6FF 100%);">
+   <div class="min-h-full p-6">
+    <header class="text-center mb-6">
+     <h1 id="game-title" class="text-4xl font-bold mb-2" style="color: #2C3E50;">Panjat Pinang Pythagoras</h1>
+     <p class="text-lg" style="color: #34495E;">Jawab soal dengan benar untuk memanjat lebih tinggi!</p>
+    </header>
+    <div class="max-w-7xl mx-auto">
+     <div class="grid grid-cols-2 gap-8 mb-6"><!-- Tim Kiri -->
+      <div>
+       <div class="rounded-lg p-4 mb-4" style="background: rgba(255, 255, 255, 0.9);">
+        <h2 id="team-left-name" class="text-2xl font-bold text-center mb-2" style="color: #E74C3C;">Tim Merah</h2>
+        <div class="text-center text-xl font-semibold" style="color: #2C3E50;">
+         Skor: <span id="score-left">0</span>/10
+        </div>
+       </div>
+       <div class="relative rounded-lg overflow-hidden" style="height: 400px; background: rgba(255, 255, 255, 0.5);"><!-- Hadiah -->
+        <div class="prize absolute top-0 left-1/2 transform -translate-x-1/2 w-20 h-16 rounded-lg flex items-center justify-center text-3xl z-10">
+         🏆
+        </div><!-- Tiang -->
+        <div class="pole absolute left-1/2 transform -translate-x-1/2 w-16" style="top: 60px; bottom: 0;"></div><!-- Pemanjat -->
+        <div id="climber-left" class="absolute left-1/2 transform -translate-x-1/2 text-4xl transition-all duration-500 z-20" style="bottom: 20px;">
+         🧗‍♂️
+        </div>
+       </div>
+      </div><!-- Tim Kanan -->
+      <div>
+       <div class="rounded-lg p-4 mb-4" style="background: rgba(255, 255, 255, 0.9);">
+        <h2 id="team-right-name" class="text-2xl font-bold text-center mb-2" style="color: #3498DB;">Tim Biru</h2>
+        <div class="text-center text-xl font-semibold" style="color: #2C3E50;">
+         Skor: <span id="score-right">0</span>/10
+        </div>
+       </div>
+       <div class="relative rounded-lg overflow-hidden" style="height: 400px; background: rgba(255, 255, 255, 0.5);"><!-- Hadiah -->
+        <div class="prize absolute top-0 left-1/2 transform -translate-x-1/2 w-20 h-16 rounded-lg flex items-center justify-center text-3xl z-10">
+         🏆
+        </div><!-- Tiang -->
+        <div class="pole absolute left-1/2 transform -translate-x-1/2 w-16" style="top: 60px; bottom: 0;"></div><!-- Pemanjat -->
+        <div id="climber-right" class="absolute left-1/2 transform -translate-x-1/2 text-4xl transition-all duration-500 z-20" style="bottom: 20px;">
+         🧗‍♀️
+        </div>
+       </div>
+      </div>
+     </div><!-- Area Soal -->
+     <div class="grid grid-cols-2 gap-8 mb-6"><!-- Soal Tim Kiri -->
+      <div id="question-area-left" class="rounded-lg p-6" style="background: rgba(231, 76, 60, 0.1); border: 3px solid #E74C3C;">
+       <h3 class="text-center text-xl font-bold mb-4" style="color: #E74C3C;"><span id="team-left-header">Tim Merah</span></h3>
+       <div class="mb-4">
+        <p class="text-lg font-semibold mb-3" style="color: #2C3E50;" id="question-text-left"></p>
+        <div id="options-container-left" class="space-y-2"></div>
+       </div>
+       <div id="feedback-left" class="text-center text-base font-semibold h-6"></div>
+      </div><!-- Soal Tim Kanan -->
+      <div id="question-area-right" class="rounded-lg p-6" style="background: rgba(52, 152, 219, 0.1); border: 3px solid #3498DB;">
+       <h3 class="text-center text-xl font-bold mb-4" style="color: #3498DB;"><span id="team-right-header">Tim Biru</span></h3>
+       <div class="mb-4">
+        <p class="text-lg font-semibold mb-3" style="color: #2C3E50;" id="question-text-right"></p>
+        <div id="options-container-right" class="space-y-2"></div>
+       </div>
+       <div id="feedback-right" class="text-center text-base font-semibold h-6"></div>
+      </div>
+     </div>
+     <div class="text-center"><button id="reset-btn" class="px-8 py-3 rounded-lg font-bold text-lg text-white transition-all hover:scale-105" style="background: #95A5A6;"> Reset Permainan </button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+    const defaultConfig = {
+      game_title: "Panjat Pinang Pythagoras",
+      team_left_name: "Tim Merah",
+      team_right_name: "Tim Biru",
+      primary_color: "#E74C3C",
+      secondary_color: "#3498DB",
+      background_color: "#87CEEB",
+      text_color: "#2C3E50",
+      accent_color: "#F39C12",
+      font_family: "system-ui",
+      font_size: 16
+    };
+
+    const questions = [
+      {
+        question: "Sebuah segitiga siku-siku memiliki sisi tegak 3 cm dan sisi alas 4 cm. Berapa panjang sisi miringnya?",
+        options: ["5 cm", "6 cm", "7 cm", "8 cm"],
+        correct: 0
+      },
+      {
+        question: "Diketahui sisi miring segitiga 13 cm dan salah satu sisi tegaknya 5 cm. Berapa panjang sisi lainnya?",
+        options: ["10 cm", "11 cm", "12 cm", "14 cm"],
+        correct: 2
+      },
+      {
+        question: "Sebuah tangga sepanjang 10 m disandarkan pada dinding setinggi 8 m. Berapa jarak kaki tangga dari dinding?",
+        options: ["4 m", "5 m", "6 m", "7 m"],
+        correct: 2
+      },
+      {
+        question: "Jika a = 8 cm dan b = 15 cm, maka c = ?",
+        options: ["17 cm", "18 cm", "19 cm", "20 cm"],
+        correct: 0
+      },
+      {
+        question: "Panjang diagonal persegi yang sisi-sisinya 6 cm adalah?",
+        options: ["6√2 cm", "6√3 cm", "8√2 cm", "9 cm"],
+        correct: 0
+      },
+      {
+        question: "Sebuah segitiga memiliki sisi 9 cm, 12 cm, dan 15 cm. Apakah segitiga ini siku-siku?",
+        options: ["Ya, karena 9² + 12² = 15²", "Tidak, karena tidak memenuhi teorema", "Ya, karena 9 + 12 = 15", "Tidak dapat ditentukan"],
+        correct: 0
+      },
+      {
+        question: "Jarak antara dua titik A(0,0) dan B(3,4) adalah?",
+        options: ["3 satuan", "4 satuan", "5 satuan", "7 satuan"],
+        correct: 2
+      },
+      {
+        question: "Sebuah lapangan berbentuk persegi panjang 20 m × 15 m. Berapa panjang diagonalnya?",
+        options: ["23 m", "24 m", "25 m", "26 m"],
+        correct: 2
+      },
+      {
+        question: "Jika sisi miring = 25 cm dan satu sisi = 7 cm, maka sisi lainnya adalah?",
+        options: ["22 cm", "23 cm", "24 cm", "26 cm"],
+        correct: 2
+      },
+      {
+        question: "Tinggi sebuah segitiga sama sisi dengan sisi 10 cm adalah?",
+        options: ["5 cm", "5√2 cm", "5√3 cm", "10 cm"],
+        correct: 2
+      }
+    ];
+
+    let scoreLeft = 0;
+    let scoreRight = 0;
+    let usedQuestionsLeft = [];
+    let usedQuestionsRight = [];
+    let gameEnded = false;
+
+    function getRandomQuestion(usedQuestions) {
+      if (usedQuestions.length === questions.length) {
+        usedQuestions.length = 0;
+      }
+      
+      let availableQuestions = questions.filter((_, index) => !usedQuestions.includes(index));
+      let randomIndex = Math.floor(Math.random() * availableQuestions.length);
+      let questionIndex = questions.indexOf(availableQuestions[randomIndex]);
+      usedQuestions.push(questionIndex);
+      
+      return questions[questionIndex];
+    }
+
+    function displayQuestion(side) {
+      if (gameEnded) return;
+      
+      const usedQuestions = side === 'left' ? usedQuestionsLeft : usedQuestionsRight;
+      const question = getRandomQuestion(usedQuestions);
+      const questionText = document.getElementById(`question-text-${side}`);
+      const optionsContainer = document.getElementById(`options-container-${side}`);
+      const feedback = document.getElementById(`feedback-${side}`);
+      
+      questionText.textContent = question.question;
+      optionsContainer.innerHTML = '';
+      feedback.textContent = '';
+      
+      question.options.forEach((option, index) => {
+        const button = document.createElement('button');
+        button.textContent = option;
+        button.className = 'p-3 rounded-lg font-semibold transition-all hover:scale-105 w-full text-left';
+        button.style.background = 'white';
+        button.style.color = window.elementSdk?.config?.text_color || defaultConfig.text_color;
+        const borderColor = side === 'left' ? (window.elementSdk?.config?.primary_color || defaultConfig.primary_color) : (window.elementSdk?.config?.secondary_color || defaultConfig.secondary_color);
+        button.style.border = `2px solid ${borderColor}`;
+        
+        button.addEventListener('click', () => checkAnswer(side, index, question.correct, button));
+        optionsContainer.appendChild(button);
+      });
+    }
+
+    function checkAnswer(side, selected, correct, clickedButton) {
+      if (gameEnded) return;
+      
+      const feedback = document.getElementById(`feedback-${side}`);
+      const optionsContainer = document.getElementById(`options-container-${side}`);
+      const buttons = optionsContainer.querySelectorAll('button');
+      
+      buttons.forEach(btn => btn.disabled = true);
+      
+      if (selected === correct) {
+        feedback.textContent = '✅ Benar! Naik 1 tingkat!';
+        feedback.style.color = '#27AE60';
+        clickedButton.style.background = '#27AE60';
+        clickedButton.style.color = 'white';
+        
+        if (side === 'left') {
+          scoreLeft++;
+          document.getElementById('score-left').textContent = scoreLeft;
+          climbUp('left');
+        } else {
+          scoreRight++;
+          document.getElementById('score-right').textContent = scoreRight;
+          climbUp('right');
+        }
+        
+        setTimeout(() => {
+          if (scoreLeft >= 10 || scoreRight >= 10) {
+            gameEnded = true;
+            showWinner();
+          } else {
+            displayQuestion(side);
+          }
+        }, 1500);
+      } else {
+        feedback.textContent = '❌ Salah! Coba lagi.';
+        feedback.style.color = '#E74C3C';
+        clickedButton.style.background = '#E74C3C';
+        clickedButton.style.color = 'white';
+        
+        setTimeout(() => {
+          displayQuestion(side);
+        }, 1500);
+      }
+    }
+
+    function climbUp(side) {
+      const climber = document.getElementById(`climber-${side}`);
+      climber.classList.add('climbing');
+      
+      const score = side === 'left' ? scoreLeft : scoreRight;
+      const newBottom = 20 + (score * 34);
+      climber.style.bottom = `${newBottom}px`;
+      
+      setTimeout(() => {
+        climber.classList.remove('climbing');
+      }, 300);
+    }
+
+
+
+    function showWinner() {
+      const winner = scoreLeft >= 10 ? (window.elementSdk?.config?.team_left_name || defaultConfig.team_left_name) : (window.elementSdk?.config?.team_right_name || defaultConfig.team_right_name);
+      const winnerColor = scoreLeft >= 10 ? (window.elementSdk?.config?.primary_color || defaultConfig.primary_color) : (window.elementSdk?.config?.secondary_color || defaultConfig.secondary_color);
+      
+      const leftArea = document.getElementById('question-area-left');
+      const rightArea = document.getElementById('question-area-right');
+      
+      const winnerHTML = `
+        <div class="text-center py-8">
+          <div class="text-6xl mb-4">🎉</div>
+          <h2 class="text-3xl font-bold mb-4" style="color: ${winnerColor};">
+            ${winner} Menang!
+          </h2>
+          <p class="text-xl" style="color: ${window.elementSdk?.config?.text_color || defaultConfig.text_color};">
+            Selamat! Berhasil mencapai puncak! 🏆
+          </p>
+        </div>
+      `;
+      
+      leftArea.innerHTML = winnerHTML;
+      rightArea.innerHTML = winnerHTML;
+    }
+
+    function resetGame() {
+      scoreLeft = 0;
+      scoreRight = 0;
+      usedQuestionsLeft = [];
+      usedQuestionsRight = [];
+      gameEnded = false;
+      
+      document.getElementById('score-left').textContent = '0';
+      document.getElementById('score-right').textContent = '0';
+      document.getElementById('climber-left').style.bottom = '20px';
+      document.getElementById('climber-right').style.bottom = '20px';
+      
+      const config = window.elementSdk?.config || defaultConfig;
+      
+      const leftArea = document.getElementById('question-area-left');
+      leftArea.innerHTML = `
+        <h3 class="text-center text-xl font-bold mb-4" style="color: ${config.primary_color};">
+          <span id="team-left-header">${config.team_left_name}</span>
+        </h3>
+        <div class="mb-4">
+          <p class="text-lg font-semibold mb-3" style="color: ${config.text_color};" id="question-text-left"></p>
+          <div id="options-container-left" class="space-y-2"></div>
+        </div>
+        <div id="feedback-left" class="text-center text-base font-semibold h-6"></div>
+      `;
+      
+      const rightArea = document.getElementById('question-area-right');
+      rightArea.innerHTML = `
+        <h3 class="text-center text-xl font-bold mb-4" style="color: ${config.secondary_color};">
+          <span id="team-right-header">${config.team_right_name}</span>
+        </h3>
+        <div class="mb-4">
+          <p class="text-lg font-semibold mb-3" style="color: ${config.text_color};" id="question-text-right"></p>
+          <div id="options-container-right" class="space-y-2"></div>
+        </div>
+        <div id="feedback-right" class="text-center text-base font-semibold h-6"></div>
+      `;
+      
+      displayQuestion('left');
+      displayQuestion('right');
+    }
+
+    document.getElementById('reset-btn').addEventListener('click', resetGame);
+
+    async function onConfigChange(config) {
+      const baseSize = config.font_size || defaultConfig.font_size;
+      const customFont = config.font_family || defaultConfig.font_family;
+      const baseFontStack = 'system-ui, -apple-system, sans-serif';
+
+      document.getElementById('game-title').textContent = config.game_title || defaultConfig.game_title;
+      document.getElementById('game-title').style.fontSize = `${baseSize * 2}px`;
+      document.getElementById('game-title').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('game-title').style.color = config.text_color || defaultConfig.text_color;
+
+      document.getElementById('team-left-name').textContent = config.team_left_name || defaultConfig.team_left_name;
+      document.getElementById('team-left-name').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('team-left-name').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('team-left-name').style.color = config.primary_color || defaultConfig.primary_color;
+
+      document.getElementById('team-right-name').textContent = config.team_right_name || defaultConfig.team_right_name;
+      document.getElementById('team-right-name').style.fontSize = `${baseSize * 1.5}px`;
+      document.getElementById('team-right-name').style.fontFamily = `${customFont}, ${baseFontStack}`;
+      document.getElementById('team-right-name').style.color = config.secondary_color || defaultConfig.secondary_color;
+
+      document.getElementById('app').style.background = `linear-gradient(to bottom, ${config.background_color || defaultConfig.background_color} 0%, #E0F6FF 100%)`;
+
+      const teamLeftHeader = document.getElementById('team-left-header');
+      if (teamLeftHeader) {
+        teamLeftHeader.textContent = config.team_left_name || defaultConfig.team_left_name;
+        teamLeftHeader.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      }
+
+      const teamRightHeader = document.getElementById('team-right-header');
+      if (teamRightHeader) {
+        teamRightHeader.textContent = config.team_right_name || defaultConfig.team_right_name;
+        teamRightHeader.style.fontFamily = `${customFont}, ${baseFontStack}`;
+      }
+    }
+
+    if (window.elementSdk) {
+      window.elementSdk.init({
+        defaultConfig,
+        onConfigChange,
+        mapToCapabilities: (config) => ({
+          recolorables: [
+            {
+              get: () => config.background_color || defaultConfig.background_color,
+              set: (value) => {
+                config.background_color = value;
+                window.elementSdk.setConfig({ background_color: value });
+              }
+            },
+            {
+              get: () => config.text_color || defaultConfig.text_color,
+              set: (value) => {
+                config.text_color = value;
+                window.elementSdk.setConfig({ text_color: value });
+              }
+            },
+            {
+              get: () => config.primary_color || defaultConfig.primary_color,
+              set: (value) => {
+                config.primary_color = value;
+                window.elementSdk.setConfig({ primary_color: value });
+              }
+            },
+            {
+              get: () => config.secondary_color || defaultConfig.secondary_color,
+              set: (value) => {
+                config.secondary_color = value;
+                window.elementSdk.setConfig({ secondary_color: value });
+              }
+            },
+            {
+              get: () => config.accent_color || defaultConfig.accent_color,
+              set: (value) => {
+                config.accent_color = value;
+                window.elementSdk.setConfig({ accent_color: value });
+              }
+            }
+          ],
+          borderables: [],
+          fontEditable: {
+            get: () => config.font_family || defaultConfig.font_family,
+            set: (value) => {
+              config.font_family = value;
+              window.elementSdk.setConfig({ font_family: value });
+            }
+          },
+          fontSizeable: {
+            get: () => config.font_size || defaultConfig.font_size,
+            set: (value) => {
+              config.font_size = value;
+              window.elementSdk.setConfig({ font_size: value });
+            }
+          }
+        }),
+        mapToEditPanelValues: (config) => new Map([
+          ["game_title", config.game_title || defaultConfig.game_title],
+          ["team_left_name", config.team_left_name || defaultConfig.team_left_name],
+          ["team_right_name", config.team_right_name || defaultConfig.team_right_name]
+        ])
+      });
+    }
+
+    displayQuestion('left');
+    displayQuestion('right');
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9af40213a27934ae',t:'MTc2NTk0OTIxMy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
